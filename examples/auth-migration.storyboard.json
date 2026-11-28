@@ -1,0 +1,531 @@
+{
+  "title": "The auth migration",
+  "product": "A coding agent that migrates every service in an org to a new auth client",
+  "premise": "Sixty-one services must move to the new auth client before a security deadline. One agent does the work. Three people need different things from it.",
+  "primitives": [
+    {
+      "id": "goal",
+      "name": "Goal",
+      "kind": "noun",
+      "what": "What done looks like, in a sentence."
+    },
+    {
+      "id": "check",
+      "name": "Check",
+      "kind": "noun",
+      "what": "A test that says done without a person looking."
+    },
+    {
+      "id": "run",
+      "name": "Run",
+      "kind": "verb",
+      "what": "The agent working through the services."
+    },
+    {
+      "id": "status",
+      "name": "Status",
+      "kind": "signal",
+      "what": "Working, blocked, done or error, with a short message."
+    },
+    {
+      "id": "question",
+      "name": "Question",
+      "kind": "gate",
+      "what": "The agent stops and asks one thing, with options."
+    },
+    {
+      "id": "answer",
+      "name": "Answer",
+      "kind": "verb",
+      "what": "A reply from any device. The first answer wins."
+    },
+    {
+      "id": "receipt",
+      "name": "Receipt",
+      "kind": "noun",
+      "what": "What changed, what was skipped and why, what the checks said."
+    },
+    {
+      "id": "board",
+      "name": "Board",
+      "kind": "signal",
+      "what": "Every run in the org, sorted by who needs a person."
+    },
+    {
+      "id": "decision",
+      "name": "Decision card",
+      "kind": "gate",
+      "what": "One choice, its options, their cost, and a date."
+    },
+    {
+      "id": "trail",
+      "name": "Trail",
+      "kind": "noun",
+      "what": "The decision, the diff and the reasons, linked."
+    }
+  ],
+  "characters": [
+    {
+      "id": "eng",
+      "name": "Engineer",
+      "role": "engineer",
+      "wants": {
+        "win": "All 61 services on the new client, with the suite green.",
+        "right": "No contract broken and the team's conventions kept.",
+        "interesting": "Try the codemod on the gnarly service first.",
+        "account": "Know exactly what got skipped, and why."
+      },
+      "fears": "A silent break that pages someone at 2 a.m.",
+      "stops_checking_when": "The check is green and the receipt lists every skip."
+    },
+    {
+      "id": "lead",
+      "name": "Eng lead",
+      "role": "leader",
+      "wants": {
+        "win": "The migration lands before the deadline.",
+        "right": "No team gets a surprise change in its code.",
+        "interesting": "See whether agents can own this kind of work.",
+        "account": "Know where people or agents are stuck."
+      },
+      "fears": "Agents quietly piling up risk across teams.",
+      "stops_checking_when": "The board shows only exceptions, and there are none."
+    },
+    {
+      "id": "exec",
+      "name": "Executive",
+      "role": "executive",
+      "wants": {
+        "win": "Meet the security deadline.",
+        "right": "Spend on what reduces risk.",
+        "interesting": "Learn whether this frees engineers for product work.",
+        "account": "Know which decision is theirs, and by when."
+      },
+      "fears": "Finding out late, from someone else.",
+      "stops_checking_when": "A weekly line says on track, or names one decision."
+    },
+    {
+      "id": "agent",
+      "name": "Agent",
+      "role": "agent",
+      "wants": {
+        "win": "Reach the goal the check defines.",
+        "right": "Stay inside the rules it was given.",
+        "interesting": "",
+        "account": "Leave a receipt someone can trust."
+      },
+      "fears": "Nothing. It has a stopping rule instead.",
+      "stops_checking_when": "The check passes, or a person must decide."
+    }
+  ],
+  "situations": [
+    {
+      "id": "handoff",
+      "name": "The handoff",
+      "when": "Monday, 9 a.m.",
+      "on_the_table": "A goal, a check, sixty-one services.",
+      "choice": "What counts as done?"
+    },
+    {
+      "id": "run",
+      "name": "The long run",
+      "when": "Monday to Wednesday",
+      "on_the_table": "Status, progress, the engineer's other work.",
+      "choice": "Look, or keep working?"
+    },
+    {
+      "id": "block",
+      "name": "The block",
+      "when": "Tuesday, mid-meeting",
+      "on_the_table": "A pinned dependency in payments.",
+      "choice": "Upgrade payments, or skip and flag?"
+    },
+    {
+      "id": "review",
+      "name": "The review",
+      "when": "Wednesday",
+      "on_the_table": "58 migrated, 3 skipped, checks green.",
+      "choice": "Merge, or ask for more?"
+    },
+    {
+      "id": "deadline",
+      "name": "The deadline call",
+      "when": "Thursday",
+      "on_the_table": "Payments still blocks the deadline.",
+      "choice": "Upgrade now, or take a waiver?"
+    }
+  ],
+  "schelling_points": [
+    {
+      "id": "tab",
+      "name": "The question in the tab",
+      "characters": [
+        "eng",
+        "agent"
+      ],
+      "why_there": "It's where the engineer already glances, and where the agent already reports.",
+      "must_show": [
+        "the question",
+        "the options",
+        "what each option costs"
+      ]
+    },
+    {
+      "id": "pr",
+      "name": "The pull request",
+      "characters": [
+        "eng",
+        "lead",
+        "agent"
+      ],
+      "why_there": "Every engineer and lead already reviews change there.",
+      "must_show": [
+        "what changed",
+        "what was skipped, and why",
+        "what the checks said"
+      ]
+    },
+    {
+      "id": "board",
+      "name": "The Monday board",
+      "characters": [
+        "lead",
+        "eng",
+        "agent"
+      ],
+      "why_there": "The lead already starts the week there.",
+      "must_show": [
+        "who needs a person",
+        "nothing else, unless asked"
+      ]
+    },
+    {
+      "id": "card",
+      "name": "The decision card",
+      "characters": [
+        "exec",
+        "lead"
+      ],
+      "why_there": "Executives read decisions, not dashboards.",
+      "must_show": [
+        "one choice",
+        "the options and their cost",
+        "the date it's needed by"
+      ]
+    },
+    {
+      "id": "trail",
+      "name": "The trail",
+      "characters": [
+        "eng",
+        "lead",
+        "exec"
+      ],
+      "why_there": "It's the one place the engineer's detail and the executive's decision are linked.",
+      "must_show": [
+        "the decision and who made it",
+        "the diff it led to",
+        "the reasons, in a sentence each"
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "scene": 1,
+      "situation": "handoff",
+      "slug": "INT. ENGINEER'S DESK. MORNING.",
+      "shot": "close",
+      "characters": [
+        "eng"
+      ],
+      "primitives": [
+        "goal",
+        "check"
+      ],
+      "prop": {
+        "kind": "laptop",
+        "title": "new run",
+        "lines": [
+          "Goal: all services on auth-client v2",
+          "Done when: suite green in every repo"
+        ]
+      },
+      "action": "The engineer hands the agent a goal and a check.",
+      "line": "Done means green. Wake me for anything else.",
+      "wants": {
+        "eng": "Stop carrying the migration in their head."
+      },
+      "ask": "What check would let the engineer walk away and mean it?",
+      "risk": "A goal without a check turns into a goal you have to watch.",
+      "decision": "Every run starts with a goal and a check, written in the same box."
+    },
+    {
+      "scene": 2,
+      "situation": "run",
+      "slug": "OVER THE SHOULDER. THE RUN.",
+      "shot": "over",
+      "characters": [
+        "eng",
+        "agent"
+      ],
+      "primitives": [
+        "run",
+        "status"
+      ],
+      "prop": {
+        "kind": "screen",
+        "title": "auth-migration",
+        "status": "working",
+        "lines": [
+          "working: 14 of 61 services",
+          "nothing needs you"
+        ]
+      },
+      "action": "The agent works. The engineer works on something else.",
+      "line": "",
+      "wants": {
+        "eng": "Not to look.",
+        "agent": "Keep moving toward the check."
+      },
+      "ask": "What change in state should make the engineer look, and what change shouldn't?",
+      "risk": "A stream of output asks for a glance with every line.",
+      "decision": "Show progress at the edge: a count and three dots, nothing that scrolls."
+    },
+    {
+      "scene": 3,
+      "situation": "block",
+      "slug": "INSERT. THE TAB.",
+      "shot": "insert",
+      "characters": [
+        "agent"
+      ],
+      "primitives": [
+        "status",
+        "question"
+      ],
+      "prop": {
+        "kind": "screen",
+        "title": "auth-migration",
+        "status": "blocked",
+        "lines": [
+          "payments pins auth-client v1.",
+          "Upgrade payments, or skip and flag it?",
+          "Upgrade: touches another team's code.",
+          "Skip: the deadline still needs it."
+        ]
+      },
+      "action": "The agent stops on a service another team owns, and asks one question.",
+      "line": "",
+      "wants": {
+        "agent": "A decision it isn't allowed to make."
+      },
+      "meets_at": "tab",
+      "ask": "Could the engineer answer this with nothing but what's on this screen?",
+      "risk": "A question without its costs sends the engineer digging.",
+      "decision": "A blocked status carries the question, the options and what each one costs."
+    },
+    {
+      "scene": 4,
+      "situation": "block",
+      "slug": "INT. MEETING ROOM. THE ENGINEER'S PHONE.",
+      "shot": "close",
+      "characters": [
+        "eng"
+      ],
+      "primitives": [
+        "answer"
+      ],
+      "prop": {
+        "kind": "phone",
+        "status": "blocked",
+        "lines": [
+          "payments pins v1",
+          "[ Skip and flag ]",
+          "[ Upgrade ]"
+        ]
+      },
+      "action": "Mid-meeting, the engineer answers from the phone.",
+      "line": "Skip it. Flag it for the lead.",
+      "wants": {
+        "eng": "Answer without leaving the meeting."
+      },
+      "meets_at": "tab",
+      "ask": "What is the smallest answer that still counts as a decision?",
+      "risk": "A question that only one device can answer waits until that device is open.",
+      "decision": "Questions go to every device. The first answer wins and the rest close."
+    },
+    {
+      "scene": 5,
+      "situation": "run",
+      "slug": "WIDE. THE MONDAY BOARD.",
+      "shot": "wide",
+      "characters": [
+        "lead",
+        "eng"
+      ],
+      "primitives": [
+        "board"
+      ],
+      "prop": {
+        "kind": "board",
+        "title": "agents this week",
+        "cols": [
+          {
+            "name": "needs you",
+            "cards": 1,
+            "flag": [
+              0
+            ]
+          },
+          {
+            "name": "running",
+            "cards": 3
+          },
+          {
+            "name": "done",
+            "cards": 4
+          }
+        ]
+      },
+      "action": "The lead scans every run in the org. One card needs a person.",
+      "line": "",
+      "wants": {
+        "lead": "See where people or agents are stuck.",
+        "eng": "Not be asked for a status update."
+      },
+      "meets_at": "board",
+      "ask": "If the lead reads only one column, which one, and what must it say?",
+      "risk": "A board that shows everything shows nothing.",
+      "decision": "Sort by who needs a person. Everything else is one click away."
+    },
+    {
+      "scene": 6,
+      "situation": "review",
+      "slug": "INSERT. THE PULL REQUEST.",
+      "shot": "insert",
+      "characters": [
+        "eng",
+        "lead",
+        "agent"
+      ],
+      "primitives": [
+        "receipt",
+        "check"
+      ],
+      "prop": {
+        "kind": "doc",
+        "title": "auth-client v2: 58 of 61 services",
+        "lines": [
+          "58 migrated, suite green",
+          "3 skipped: payments, ledger, billing",
+          "why: pinned to v1 by their owners",
+          "flagged to the payments lead"
+        ]
+      },
+      "action": "The engineer and the lead meet at the receipt.",
+      "line": "",
+      "wants": {
+        "eng": "Know exactly what was skipped.",
+        "lead": "Know no team was surprised.",
+        "agent": "Leave a receipt someone can trust."
+      },
+      "meets_at": "pr",
+      "ask": "What would make the lead trust this without opening a single file?",
+      "risk": "A receipt that lists only successes hides the work that matters.",
+      "decision": "Skips come before successes, each with its reason."
+    },
+    {
+      "scene": 7,
+      "situation": "deadline",
+      "slug": "INSERT. THE DECISION CARD.",
+      "shot": "insert",
+      "characters": [
+        "exec"
+      ],
+      "primitives": [
+        "decision"
+      ],
+      "prop": {
+        "kind": "card",
+        "title": "Payments blocks the auth deadline. Decide by Friday.",
+        "options": [
+          "Upgrade now: 2 days, payments team",
+          "Waiver: 30 days of known risk"
+        ]
+      },
+      "action": "The executive gets one card, not a dashboard.",
+      "line": "",
+      "wants": {
+        "exec": "Know which decision is theirs, and by when."
+      },
+      "meets_at": "card",
+      "ask": "What would the executive need to see to decide in under a minute?",
+      "risk": "A status report makes the executive find the decision inside it.",
+      "decision": "Escalations arrive as one choice with costs and a date."
+    },
+    {
+      "scene": 8,
+      "situation": "deadline",
+      "slug": "TWO SHOT. THE CALL.",
+      "shot": "two",
+      "characters": [
+        "exec",
+        "lead"
+      ],
+      "primitives": [
+        "decision",
+        "goal"
+      ],
+      "prop": {
+        "kind": "card",
+        "title": "Upgrade now",
+        "options": [
+          "new goal: payments on v2"
+        ]
+      },
+      "action": "The executive decides. The decision becomes a new goal for an agent.",
+      "line": "Upgrade now. Payments goes first next sprint.",
+      "wants": {
+        "exec": "Spend on what reduces risk.",
+        "lead": "A decision the team can act on today."
+      },
+      "meets_at": "card",
+      "ask": "Where does a decision go after it's made, and who sees it arrive?",
+      "risk": "A decision made in a meeting leaves no trace the agent can follow.",
+      "decision": "A decision card can spawn a goal, with the decision attached."
+    },
+    {
+      "scene": 9,
+      "situation": "review",
+      "slug": "WIDE. WHAT THE WORK LEAVES.",
+      "shot": "wide",
+      "characters": [
+        "eng",
+        "lead",
+        "exec"
+      ],
+      "primitives": [
+        "trail"
+      ],
+      "prop": {
+        "kind": "trail",
+        "lines": [
+          "decision",
+          "diff",
+          "reasons"
+        ]
+      },
+      "action": "The decision, the diff and the reasons stay linked.",
+      "line": "",
+      "wants": {
+        "eng": "Find why payments went first, months from now.",
+        "lead": "Show the team how the call was made.",
+        "exec": "Trust the next agent report a little more."
+      },
+      "ask": "Six months from now, what will someone need to reconstruct this?",
+      "risk": "Work that leaves no trail teaches no one.",
+      "decision": "Every run ends with a trail: goal, decisions, receipt.",
+      "meets_at": "trail"
+    }
+  ]
+}

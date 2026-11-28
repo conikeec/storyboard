@@ -65,6 +65,8 @@ See `examples/auth-migration.storyboard.json` for a complete one.
 | `trail` | linked documents | `lines` (one label per document) |
 | `clock` | a clock | none |
 
+`sfx` sets the sound effect lettered into the panel, in katakana with an English gloss: `{ "jp": "ゴゴゴ", "en": "rumble" }`. Leave it out and the shot picks one (a ping for a blocked status, a buzz for a phone, a rumble for a decision card). Set it to `false` for a quiet panel.
+
 ## Shots are altitudes
 
 | shot | frames | whose view |

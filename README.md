@@ -24,7 +24,7 @@ One HTML page you can open, share and print:
 - **Situations.** The moments that hold a choice.
 - **Where they meet.** The places each character looks for the others, and
   what must be visible there.
-- **The board.** Drawn panels with typed captions. Watch it as each character.
+- **The board.** Panels drawn as Japanese manga, with typed captions: inked characters, screentone, speed lines, slanted gutters, and a katakana sound effect on each beat. Watch it as each character.
   Open any beat to reason with it: what it asks, its risk, what it decided.
 - **Read it back.** The story told from each character and each situation.
 - **What the board decided**, and **open questions** the checker found.
